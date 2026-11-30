@@ -20,6 +20,8 @@ import BibliotecaAPI_spring.DTO.LivroDTO;
 import BibliotecaAPI_spring.model.Livro;
 import BibliotecaAPI_spring.service.LivroService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 @RestController
 @RequestMapping("/v1/livros")
@@ -29,7 +31,7 @@ public class LivroController {
 	private LivroService service;
 	
 	@GetMapping
-	public PagedModel<Livro> listar(@RequestParam(required = false)String autor, @PageableDefault(size = 10, sort = "titulo") Pageable pageable) {
+	public PagedModel<Livro> listar(@RequestParam(required = false) @Pattern(regexp = ".*\\S.*", message = "Autor não pode ser vazio") String autor, @PageableDefault(size = 10, sort = "titulo") Pageable pageable) {
 		return new PagedModel<>(service.listarLivros(autor, pageable));
 	}
 	
