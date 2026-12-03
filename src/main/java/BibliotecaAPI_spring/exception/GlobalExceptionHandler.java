@@ -38,10 +38,4 @@ public class GlobalExceptionHandler {
 		ErroResposta erro = new ErroResposta(400, mensagem, LocalDateTime.now());
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
 	}
-	
-	@ExceptionHandler(PropriedadeUnicaDuplicadaException.class)
-	public ResponseEntity<ErroResposta> tratarPropriedadeUnicaDuplicada(PropriedadeUnicaDuplicadaException ex) {
-		ErroResposta erro = new ErroResposta(409, ex.getMessage(), LocalDateTime.now());
-		return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
-	}
 }

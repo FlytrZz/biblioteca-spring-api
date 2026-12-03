@@ -20,6 +20,7 @@ import BibliotecaAPI_spring.DTO.UsuarioDTO;
 import BibliotecaAPI_spring.model.Usuario;
 import BibliotecaAPI_spring.service.UsuarioService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
 
 @RestController
 @RequestMapping("/v1/usuarios")
@@ -29,7 +30,7 @@ public class UsuarioController {
 	private UsuarioService service;
 	
 	@GetMapping
-	public PagedModel<Usuario> listar(@RequestParam(required = false) String nome, @PageableDefault(size = 5, sort = "email") Pageable pageable) {
+	public PagedModel<Usuario> listar(@RequestParam(required = false) @Pattern(regexp = ".*\\S.*", message = "Nome não pode ser vazio") String nome, @PageableDefault(size = 5, sort = "email") Pageable pageable) {
 		return new PagedModel<>(service.listarUsuarios(nome, pageable));
 	}
 	
