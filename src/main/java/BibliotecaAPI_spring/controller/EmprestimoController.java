@@ -30,7 +30,7 @@ public class EmprestimoController {
 	private EmprestimoService service;
 	
 	@GetMapping
-	public PagedModel<Emprestimo> listar(@RequestParam(required = false) Status status, @PageableDefault(size = 5) Pageable pageable) {
+	public PagedModel<Emprestimo> listar(@RequestParam(required = false) Status status, @PageableDefault(size = 5, sort = "status") Pageable pageable) {
 		return new PagedModel<>(service.listarEmprestimos(status, pageable));
 	}
 	

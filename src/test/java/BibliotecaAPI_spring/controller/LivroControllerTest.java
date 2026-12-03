@@ -9,8 +9,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -19,6 +19,8 @@ import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -224,10 +226,11 @@ class LivroControllerTest {
 		.andExpect(jsonPath("$.quantidadeDisponivel").value(4));
 	}
 	
-	@Test
-	void testar400ParaCadastrarLivroComCamposInvalidos() throws Exception {
+	@ParameterizedTest
+	@ValueSource(strings = {"", " ", "    "})
+	void testar400ParaCadastrarLivroComCamposInvalidos(String invalido) throws Exception {
 		//ARRANGE
-		LivroDTO dtoInvalido = new LivroDTO("", "", "8252238967213", -3);
+		LivroDTO dtoInvalido = new LivroDTO(invalido, invalido, "8252238967213", -3);
 		
 		//ACT + ASSERT
 		mvc.perform(post("/v1/livros").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(dtoInvalido)))
@@ -235,10 +238,11 @@ class LivroControllerTest {
 		verify(service, never()).criarLivro(any(LivroDTO.class));
 	}
 	
-	@Test
-	void testar400ParaCadastrarLivroComTituloEmBranco() throws Exception {
+	@ParameterizedTest
+	@ValueSource(strings = {"", " ", "    "})
+	void testar400ParaCadastrarLivroComTituloInvalido(String tituloInvalido) throws Exception {
 		//ARRANGE
-		LivroDTO dtoInvalido = new LivroDTO("", "Karl Marx", "825-2-23-896721-3", 3);
+		LivroDTO dtoInvalido = new LivroDTO(tituloInvalido, "Karl Marx", "825-2-23-896721-3", 3);
 		
 		//ACT + ASSERT
 		mvc.perform(post("/v1/livros").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(dtoInvalido)))
@@ -246,10 +250,11 @@ class LivroControllerTest {
 		verify(service, never()).criarLivro(any(LivroDTO.class));
 	}
 	
-	@Test
-	void testar400ParaCadastrarLivroComAutorEmBranco() throws Exception {
+	@ParameterizedTest
+	@ValueSource(strings = {"", " ", "    "})
+	void testar400ParaCadastrarLivroComAutorInvalido(String autorInvalido) throws Exception {
 		//ARRANGE
-		LivroDTO dtoInvalido = new LivroDTO("O Capital", "", "825-2-23-896721-3", 3);
+		LivroDTO dtoInvalido = new LivroDTO("O Capital", autorInvalido, "825-2-23-896721-3", 3);
 		
 		//ACT + ASSERT
 		mvc.perform(post("/v1/livros").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(dtoInvalido)))
@@ -257,10 +262,11 @@ class LivroControllerTest {
 		verify(service, never()).criarLivro(any(LivroDTO.class));
 	}
 	
-	@Test
-	void testar400ParaCadastrarLivroComIsbnEmBranco() throws Exception {
+	@ParameterizedTest
+	@ValueSource(strings = {"", " ", "    "})
+	void testar400ParaCadastrarLivroComIsbnInvalido(String isbnInvalido) throws Exception {
 		//ARRANGE
-		LivroDTO dtoInvalido = new LivroDTO("O Capital", "Karl Marx", "", 3);
+		LivroDTO dtoInvalido = new LivroDTO("O Capital", "Karl Marx", isbnInvalido, 3);
 		
 		//ACT + ASSERT
 		mvc.perform(post("/v1/livros").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(dtoInvalido)))
@@ -280,10 +286,11 @@ class LivroControllerTest {
 		.andExpect(status().isConflict());
 	}
 	
-	@Test
-	void testar400ParaCadastrarLivroComIsbnMalFormatado() throws Exception {
+	@ParameterizedTest
+	@ValueSource(strings = {"825223", "8252238967213", "8252238 967213"})
+	void testar400ParaCadastrarLivroComIsbnMalFormatado(String malFormatado) throws Exception {
 		//ARRANGE
-		LivroDTO dtoInvalido = new LivroDTO("O Capital", "Karl Marx", "8252238967213", 3);
+		LivroDTO dtoInvalido = new LivroDTO("O Capital", "Karl Marx", malFormatado, 3);
 		
 		//ACT + ASSERT
 		mvc.perform(post("/v1/livros").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(dtoInvalido)))
@@ -376,10 +383,11 @@ class LivroControllerTest {
 		verify(service, never()).atualizarLivro(any(), any(LivroDTO.class));
 	}
 	
-	@Test
-	void testar400ParaAtualizarLivroComCamposInvalidos() throws Exception {
+	@ParameterizedTest
+	@ValueSource(strings = {"", " ", "      "})
+	void testar400ParaAtualizarLivroComCamposInvalidos(String invalido) throws Exception {
 		//ARRANGE
-		LivroDTO dtoInvalido = new LivroDTO("", "", "8252238967213", -3);
+		LivroDTO dtoInvalido = new LivroDTO(invalido, invalido, "8252238967213", -3);
 		
 		//ACT + ASSERT
 		mvc.perform(put("/v1/livros/{id}", 1L).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(dtoInvalido)))
@@ -387,10 +395,11 @@ class LivroControllerTest {
 		verify(service, never()).atualizarLivro(eq(1L), any(LivroDTO.class));
 	}
 	
-	@Test
-	void testar400ParaAtualizarLivroComTituloEmBranco() throws Exception {
+	@ParameterizedTest
+	@ValueSource(strings = {"", " ", "      "})
+	void testar400ParaAtualizarLivroComTituloInvalido(String tituloInvalido) throws Exception {
 		//ARRANGE
-		LivroDTO dtoAtualizado = new LivroDTO("", "Karl Marx", "825-2-23-896721-3", 3);
+		LivroDTO dtoAtualizado = new LivroDTO(tituloInvalido, "Karl Marx", "825-2-23-896721-3", 3);
 		
 		//ACT + ASSERT
 		mvc.perform(put("/v1/livros/{id}", 1L).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(dtoAtualizado)))
@@ -398,10 +407,11 @@ class LivroControllerTest {
 		verify(service, never()).atualizarLivro(any(), any(LivroDTO.class));
 	}
 	
-	@Test
-	void testar400ParaAtualizarLivroComAutorEmBranco() throws Exception {
+	@ParameterizedTest
+	@ValueSource(strings = {"", " ", "      "})
+	void testar400ParaAtualizarLivroComAutorInvalido(String autorInvalido) throws Exception {
 		//ARRANGE
-		LivroDTO dtoAtualizado = new LivroDTO("O Capital", "", "825-2-23-896721-3", 3);
+		LivroDTO dtoAtualizado = new LivroDTO("O Capital", autorInvalido, "825-2-23-896721-3", 3);
 		
 		//ACT + ASSERT
 		mvc.perform(put("/v1/livros/{id}", 1L).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(dtoAtualizado)))
@@ -409,10 +419,11 @@ class LivroControllerTest {
 		verify(service, never()).atualizarLivro(any(), any(LivroDTO.class));
 	}
 	
-	@Test
-	void testar400ParaAtualizarLivroComIsbnEmBranco() throws Exception {
+	@ParameterizedTest
+	@ValueSource(strings = {"", " ", "      "})
+	void testar400ParaAtualizarLivroComIsbnInvalido(String isbnInvalido) throws Exception {
 		//ARRANGE
-		LivroDTO dtoAtualizado = new LivroDTO("O Capital", "Karl Marx", "", 3);
+		LivroDTO dtoAtualizado = new LivroDTO("O Capital", "Karl Marx", isbnInvalido, 3);
 		
 		//ACT + ASSERT
 		mvc.perform(put("/v1/livros/{id}", 1L).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(dtoAtualizado)))
@@ -432,10 +443,11 @@ class LivroControllerTest {
 		.andExpect(status().isConflict());
 	}
 	
-	@Test
-	void testar400ParaAtualizarLivroComIsbnMalFormatado() throws Exception {
+	@ParameterizedTest
+	@ValueSource(strings = {"825223", "8252238967213", "8252238 967213"})
+	void testar400ParaAtualizarLivroComIsbnMalFormatado(String malFormatado) throws Exception {
 		//ARRANGE
-		LivroDTO dtoAtualizado = new LivroDTO("O Capital", "Karl Marx", "8252238967213", 3);
+		LivroDTO dtoAtualizado = new LivroDTO("O Capital", "Karl Marx", malFormatado, 3);
 		
 		//ACT + ASSERT
 		mvc.perform(put("/v1/livros/{id}", 1L).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(dtoAtualizado)))

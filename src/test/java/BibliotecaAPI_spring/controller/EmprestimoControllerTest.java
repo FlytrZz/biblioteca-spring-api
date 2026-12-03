@@ -17,14 +17,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.LocalDate;
 import java.util.List;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -82,7 +85,7 @@ class EmprestimoControllerTest {
 	}
 	
 	@Test
-	void testar200ParaListar() throws Exception {
+	void testar200ParaListarEmprestimos() throws Exception {
 		//ARRANGE
 		Pageable pageable = PageRequest.of(0, 10);
 		Page<Emprestimo> pagina = new PageImpl<>(List.of(emprestimo, emprestimo2), pageable, 2);
@@ -111,7 +114,7 @@ class EmprestimoControllerTest {
 	}
 	
 	@Test
-	void testar200ParaListarComFiltroStatus() throws Exception {
+	void testar200ParaListarEmprestimosComFiltroStatus() throws Exception {
 		//ARRANGE	
 		Pageable pageable = PageRequest.of(0, 10);
 		Page<Emprestimo> pagina = new PageImpl<>(List.of(emprestimo, emprestimo2), pageable, 2);
@@ -126,11 +129,71 @@ class EmprestimoControllerTest {
 	}
 	
 	@Test
-	void testar400ParaListarComFiltroStatusInvalido() throws Exception {	
+	void testar400ParaListaEmprestimosComFiltroStatusInvalido() throws Exception {	
 		//ARRANGE + ACT + ASSERT
 		mvc.perform(get("/v1/emprestimos").param("status", "INVALIDO"))
 		.andExpect(status().isBadRequest());
 		verify(service, never()).listarEmprestimos(any(), any(Pageable.class));
+	}
+	
+	@Test
+	void testar200ParaListarEmprestimosComPaginacao() throws Exception {
+		//ARRANGE
+		Pageable pageable = PageRequest.of(1, 5);
+		Page<Emprestimo> pagina = new PageImpl<>(List.of(emprestimo2), pageable, 4);
+		
+		when(service.listarEmprestimos(any(), any(Pageable.class))).thenReturn(pagina);
+		
+		//ACT + ASSERT
+		mvc.perform(get("/v1/emprestimos").param("page", "1").param("size", "5"))
+		.andExpect(status().isOk())
+		.andExpect(jsonPath("$.content.length()").value(1))
+		.andExpect(jsonPath("$.page.number").value(1))
+		.andExpect(jsonPath("$.page.size").value(5))
+		.andExpect(jsonPath("$.page.totalElements").value(6))
+		.andExpect(jsonPath("$.page.totalPages").value(2));
+		
+		ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+		verify(service).listarEmprestimos(any(), captor.capture());
+		
+		Assertions.assertEquals(1, captor.getValue().getPageNumber());
+		Assertions.assertEquals(5, captor.getValue().getPageSize());
+	}
+	
+	@Test
+	void testar200ParaListarEmprestimosComPaginacaoPadrao() throws Exception {
+		//ARRANGE
+		Page<Emprestimo> pagina = new PageImpl<>(List.of(emprestimo, emprestimo2));
+		
+		when(service.listarEmprestimos(any(), any(Pageable.class))).thenReturn(pagina);
+		
+		//ACT + ASSERT
+		mvc.perform(get("/v1/emprestimos"))
+		.andExpect(status().isOk());
+		
+		ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+		verify(service).listarEmprestimos(any(), captor.capture());
+		
+		Assertions.assertEquals(0, captor.getValue().getPageNumber());
+		Assertions.assertEquals(5, captor.getValue().getPageSize());
+		Assertions.assertEquals(Sort.Direction.ASC, captor.getValue().getSort().getOrderFor("status").getDirection());
+	}
+	
+	@Test
+	void testar200ParaListarEmprestimosComSortCustomizado() throws Exception {
+		//ARRANGE
+		Page<Emprestimo> pagina = new PageImpl<>(List.of(emprestimo, emprestimo2));
+				
+		when(service.listarEmprestimos(any(), any(Pageable.class))).thenReturn(pagina);
+		
+		//ACT + ASSERT
+		mvc.perform(get("/v1/emprestimos").param("sort", "status,desc"))
+		.andExpect(status().isOk());
+		
+		ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+		verify(service).listarEmprestimos(any(), captor.capture());
+		
+		Assertions.assertEquals(Sort.Direction.DESC, captor.getValue().getSort().getOrderFor("status").getDirection());
 	}
 	
 	@Test
@@ -147,7 +210,7 @@ class EmprestimoControllerTest {
 	}
 	
 	@Test
-	void testar404ParaBuscarPorId() throws Exception {
+	void testar404ParaBuscarPorIdInexistente() throws Exception {
 		//ARRANGE
 		when(service.buscarID(99L)).thenThrow(new NaoEncontradoException("Empréstimo inexistente!"));
 		
