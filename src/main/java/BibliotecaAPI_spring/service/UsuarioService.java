@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import BibliotecaAPI_spring.DTO.UsuarioDTO;
+import BibliotecaAPI_spring.exception.ConflitoException;
 import BibliotecaAPI_spring.exception.NaoEncontradoException;
 import BibliotecaAPI_spring.exception.PropriedadeUnicaDuplicadaException;
 import BibliotecaAPI_spring.model.Usuario;
@@ -32,7 +33,7 @@ public class UsuarioService {
 	@Transactional
 	public Usuario criarUsuario(UsuarioDTO dto) {
 		if(repository.existsByEmail(dto.email())) {
-			throw new PropriedadeUnicaDuplicadaException("Esse email já pertence a uma pessoa!");
+			throw new ConflitoException("Esse email já pertence a uma pessoa!");
 		}
 		Usuario usuario = new Usuario(dto.nome(), dto.email());
 		return repository.save(usuario);
@@ -42,7 +43,7 @@ public class UsuarioService {
 	public Usuario atualizarUsuario(Long id, UsuarioDTO dto) {
 		Usuario atualizado = buscarID(id);
 		if(repository.existsByEmailAndIdNot(dto.email(), id)) {
-			throw new PropriedadeUnicaDuplicadaException("Esse email já pertence a uma pessoa!");
+			throw new ConflitoException("Esse email já pertence a uma pessoa!");
 		}
 		atualizado.setNome(dto.nome());
 		atualizado.setEmail(dto.email());
